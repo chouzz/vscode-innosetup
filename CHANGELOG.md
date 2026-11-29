@@ -1,3 +1,7 @@
+# v1.12.1 [#](https://github.com/chouzz/vscode-innosetup/releases/tag/v1.12.1)
+
+- Fix ISPP preprocessor comments highlighting (#138)
+
 # v1.12.0 [#](https://github.com/chouzz/vscode-innosetup/releases/tag/v1.12.0)
 
 - Support specifying a script file to pass to the compiler via `innosetup.scriptPath` setting (#135)
