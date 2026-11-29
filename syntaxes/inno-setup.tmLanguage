@@ -48,6 +48,12 @@
             </array>
         </dict>
 
+        <!-- Comments (ISPP // and Inno Setup ;) -->
+        <dict>
+            <key>include</key>
+            <string>#comments</string>
+        </dict>
+
         <!-- Inno Setup -->
         <dict>
             <key>match</key>
@@ -63,11 +69,10 @@
             <string>keyword.inno</string>
         </dict>
 
+        <!-- ISPP Line & Inline Preprocessor Directives -->
         <dict>
-            <key>match</key>
-            <string>^\s*#(append|define|dim|elif|else|emit|endif|endsub|error|expr|file|for|if|ifn?def|ifn?exist|include|insert|pragma|preproc|redim|sub|undef)\b</string>
-            <key>name</key>
-            <string>keyword.other.inno</string>
+            <key>include</key>
+            <string>#preprocessor</string>
         </dict>
 
         <dict>
@@ -153,6 +158,10 @@
             <key>patterns</key>
             <array>
                 <dict>
+                    <key>include</key>
+                    <string>#inline-preprocessor</string>
+                </dict>
+                <dict>
                     <key>match</key>
                     <string>(?i){(app|autoappdata|autocf|autocf32|autocf64|autodesktop|autodocs|autopf|autopf32|autopf64|autoprograms|autostartmenu|autostartup|autotemplates|cmd|commonappdata|commondesktop|commondocs|commonprograms|commonstartmenu|commonstartup|commontemplates|computername|dao|dotnet11|dotnet2032|dotnet2064|dotnet20|dotnet4032|dotnet4064|dotnet40|fonts|groupname|group|hwnd|language|localappdata|log|pf32|pf64|pf|sd|sendto|srcexe|src|sysuserinfoname|sysuserinfoorg|syswow64|sys|tmp|uninstallexe|usercf|userinfoname|userinfoorg|userinfoserial|username|userpf|win|wizardhwnd)}</string>
                     <key>name</key>
@@ -192,6 +201,10 @@
             <key>patterns</key>
             <array>
                 <dict>
+                    <key>include</key>
+                    <string>#inline-preprocessor</string>
+                </dict>
+                <dict>
                     <key>match</key>
                     <string>(?i){(app|autoappdata|autocf|autocf32|autocf64|autodesktop|autodocs|autopf|autopf32|autopf64|autoprograms|autostartmenu|autostartup|autotemplates|cmd|commonappdata|commondesktop|commondocs|commonprograms|commonstartmenu|commonstartup|commontemplates|computername|dao|dotnet11|dotnet2032|dotnet2064|dotnet20|dotnet4032|dotnet4064|dotnet40|fonts|groupname|group|hwnd|language|localappdata|log|pf32|pf64|pf|sd|sendto|srcexe|src|sysuserinfoname|sysuserinfoorg|syswow64|sys|tmp|uninstallexe|usercf|userinfoname|userinfoorg|userinfoserial|username|userpf|win|wizardhwnd)}</string>
                     <key>name</key>
@@ -205,23 +218,303 @@
                 </dict>
             </array>
         </dict>
+    </array>
 
-        <!-- Line Comment -->
+    <key>repository</key>
+    <dict>
+        <key>comments</key>
         <dict>
-            <key>captures</key>
+            <key>patterns</key>
+            <array>
+                <!-- ISPP Line Comment (//) -->
+                <dict>
+                    <key>begin</key>
+                    <string>^\s*(//)</string>
+                    <key>beginCaptures</key>
+                    <dict>
+                        <key>1</key>
+                        <dict>
+                            <key>name</key>
+                            <string>punctuation.definition.comment.inno</string>
+                        </dict>
+                    </dict>
+                    <key>end</key>
+                    <string>(?&lt;=\n)(?&lt;![ \t]\\\n)</string>
+                    <key>name</key>
+                    <string>comment.line.double-slash.inno</string>
+                </dict>
+
+                <!-- Inno Setup / ISPP Line Comment (;) -->
+                <dict>
+                    <key>begin</key>
+                    <string>^\s*(;)</string>
+                    <key>beginCaptures</key>
+                    <dict>
+                        <key>1</key>
+                        <dict>
+                            <key>name</key>
+                            <string>punctuation.definition.comment.inno</string>
+                        </dict>
+                    </dict>
+                    <key>end</key>
+                    <string>(?&lt;=\n)(?&lt;![ \t]\\\n)</string>
+                    <key>name</key>
+                    <string>comment.line.semicolon.inno</string>
+                </dict>
+            </array>
+        </dict>
+
+        <key>preprocessor</key>
+        <dict>
+            <key>patterns</key>
+            <array>
+                <dict>
+                    <key>begin</key>
+                    <string>^\s*(#\s*(?i:append|call|define|dim|elif|else|emit|endif|endsub|env|error|expr|file|for|if|ifn?def|ifn?exist|include|insert|pragma|preproc|redim|sub|undef)\b)</string>
+                    <key>beginCaptures</key>
+                    <dict>
+                        <key>1</key>
+                        <dict>
+                            <key>name</key>
+                            <string>keyword.other.inno</string>
+                        </dict>
+                    </dict>
+                    <key>end</key>
+                    <string>(?&lt;=\n)(?&lt;![ \t]\\\n)</string>
+                    <key>name</key>
+                    <string>meta.preprocessor.inno</string>
+                    <key>patterns</key>
+                    <array>
+                        <dict>
+                            <key>include</key>
+                            <string>#preprocessor-strings</string>
+                        </dict>
+                        <dict>
+                            <key>include</key>
+                            <string>#preprocessor-comments</string>
+                        </dict>
+                        <dict>
+                            <key>include</key>
+                            <string>#preprocessor-expressions</string>
+                        </dict>
+                    </array>
+                </dict>
+                <dict>
+                    <key>include</key>
+                    <string>#inline-preprocessor</string>
+                </dict>
+            </array>
+        </dict>
+
+        <key>inline-preprocessor</key>
+        <dict>
+            <key>begin</key>
+            <string>(\{#)(?:\s*((?i:call|emit|env|expr|file)\b))?</string>
+            <key>beginCaptures</key>
             <dict>
                 <key>1</key>
                 <dict>
                     <key>name</key>
-                    <string>punctuation.definition.comment.inno</string>
+                    <string>keyword.other.inno</string>
+                </dict>
+                <key>2</key>
+                <dict>
+                    <key>name</key>
+                    <string>keyword.other.inno</string>
                 </dict>
             </dict>
-            <key>match</key>
-            <string>^\s*;.*$</string>
+            <key>end</key>
+            <string>(\})|(?&lt;=\n)(?&lt;![ \t]\\\n)</string>
+            <key>endCaptures</key>
+            <dict>
+                <key>1</key>
+                <dict>
+                    <key>name</key>
+                    <string>keyword.other.inno</string>
+                </dict>
+            </dict>
             <key>name</key>
-            <string>comment.line.semicolon.inno</string>
+            <string>meta.preprocessor.inline.inno</string>
+            <key>patterns</key>
+            <array>
+                <dict>
+                    <key>include</key>
+                    <string>#preprocessor-strings</string>
+                </dict>
+                <dict>
+                    <key>include</key>
+                    <string>#preprocessor-comments</string>
+                </dict>
+                <dict>
+                    <key>include</key>
+                    <string>#preprocessor-expressions</string>
+                </dict>
+            </array>
         </dict>
-    </array>
+
+        <key>preprocessor-comments</key>
+        <dict>
+            <key>patterns</key>
+            <array>
+                <dict>
+                    <key>begin</key>
+                    <string>/\*</string>
+                    <key>beginCaptures</key>
+                    <dict>
+                        <key>0</key>
+                        <dict>
+                            <key>name</key>
+                            <string>punctuation.definition.comment.inno</string>
+                        </dict>
+                    </dict>
+                    <key>end</key>
+                    <string>\*/|(?&lt;=\n)(?&lt;![ \t]\\\n)</string>
+                    <key>endCaptures</key>
+                    <dict>
+                        <key>0</key>
+                        <dict>
+                            <key>name</key>
+                            <string>punctuation.definition.comment.inno</string>
+                        </dict>
+                    </dict>
+                    <key>name</key>
+                    <string>comment.block.inno</string>
+                </dict>
+                <dict>
+                    <key>begin</key>
+                    <string>;</string>
+                    <key>beginCaptures</key>
+                    <dict>
+                        <key>0</key>
+                        <dict>
+                            <key>name</key>
+                            <string>punctuation.definition.comment.inno</string>
+                        </dict>
+                    </dict>
+                    <key>end</key>
+                    <string>(?&lt;=\n)(?&lt;![ \t]\\\n)</string>
+                    <key>name</key>
+                    <string>comment.line.semicolon.inno</string>
+                </dict>
+            </array>
+        </dict>
+
+        <key>preprocessor-strings</key>
+        <dict>
+            <key>patterns</key>
+            <array>
+                <dict>
+                    <key>begin</key>
+                    <string>"</string>
+                    <key>beginCaptures</key>
+                    <dict>
+                        <key>0</key>
+                        <dict>
+                            <key>name</key>
+                            <string>punctuation.definition.string.begin.inno</string>
+                        </dict>
+                    </dict>
+                    <key>end</key>
+                    <string>"|(?&lt;=\n)(?&lt;![ \t]\\\n)</string>
+                    <key>endCaptures</key>
+                    <dict>
+                        <key>0</key>
+                        <dict>
+                            <key>name</key>
+                            <string>punctuation.definition.string.end.inno</string>
+                        </dict>
+                    </dict>
+                    <key>name</key>
+                    <string>string.quoted.back.inno</string>
+                    <key>patterns</key>
+                    <array>
+                        <dict>
+                            <key>match</key>
+                            <string>(?i){(app|autoappdata|autocf|autocf32|autocf64|autodesktop|autodocs|autopf|autopf32|autopf64|autoprograms|autostartmenu|autostartup|autotemplates|cmd|commonappdata|commondesktop|commondocs|commonprograms|commonstartmenu|commonstartup|commontemplates|computername|dao|dotnet11|dotnet2032|dotnet2064|dotnet20|dotnet4032|dotnet4064|dotnet40|fonts|groupname|group|hwnd|language|localappdata|log|pf32|pf64|pf|sd|sendto|srcexe|src|sysuserinfoname|sysuserinfoorg|syswow64|sys|tmp|uninstallexe|usercf|userinfoname|userinfoorg|userinfoserial|username|userpf|win|wizardhwnd)}</string>
+                            <key>name</key>
+                            <string>constant.other.inno</string>
+                        </dict>
+                        <dict>
+                            <key>match</key>
+                            <string>%\w+</string>
+                            <key>name</key>
+                            <string>variable.other.inno</string>
+                        </dict>
+                    </array>
+                </dict>
+                <dict>
+                    <key>begin</key>
+                    <string>'</string>
+                    <key>beginCaptures</key>
+                    <dict>
+                        <key>0</key>
+                        <dict>
+                            <key>name</key>
+                            <string>punctuation.definition.string.begin.inno</string>
+                        </dict>
+                    </dict>
+                    <key>end</key>
+                    <string>'|(?&lt;=\n)(?&lt;![ \t]\\\n)</string>
+                    <key>endCaptures</key>
+                    <dict>
+                        <key>0</key>
+                        <dict>
+                            <key>name</key>
+                            <string>punctuation.definition.string.end.inno</string>
+                        </dict>
+                    </dict>
+                    <key>name</key>
+                    <string>string.quoted.back.inno</string>
+                    <key>patterns</key>
+                    <array>
+                        <dict>
+                            <key>match</key>
+                            <string>(?i){(app|autoappdata|autocf|autocf32|autocf64|autodesktop|autodocs|autopf|autopf32|autopf64|autoprograms|autostartmenu|autostartup|autotemplates|cmd|commonappdata|commondesktop|commondocs|commonprograms|commonstartmenu|commonstartup|commontemplates|computername|dao|dotnet11|dotnet2032|dotnet2064|dotnet20|dotnet4032|dotnet4064|dotnet40|fonts|groupname|group|hwnd|language|localappdata|log|pf32|pf64|pf|sd|sendto|srcexe|src|sysuserinfoname|sysuserinfoorg|syswow64|sys|tmp|uninstallexe|usercf|userinfoname|userinfoorg|userinfoserial|username|userpf|win|wizardhwnd)}</string>
+                            <key>name</key>
+                            <string>constant.other.inno</string>
+                        </dict>
+                        <dict>
+                            <key>match</key>
+                            <string>%\w+</string>
+                            <key>name</key>
+                            <string>variable.other.inno</string>
+                        </dict>
+                    </array>
+                </dict>
+            </array>
+        </dict>
+
+        <key>preprocessor-expressions</key>
+        <dict>
+            <key>patterns</key>
+            <array>
+                <dict>
+                    <key>match</key>
+                    <string>=</string>
+                    <key>name</key>
+                    <string>keyword.operator.comparison.inno</string>
+                </dict>
+                <dict>
+                    <key>match</key>
+                    <string>\b((0(x|X)[0-9a-fA-F]+)|([0-9]+(\.[0-9]+)?))\b</string>
+                    <key>name</key>
+                    <string>constant.numeric.inno</string>
+                </dict>
+                <dict>
+                    <key>match</key>
+                    <string>(?i){(app|autoappdata|autocf|autocf32|autocf64|autodesktop|autodocs|autopf|autopf32|autopf64|autoprograms|autostartmenu|autostartup|autotemplates|cmd|commonappdata|commondesktop|commondocs|commonprograms|commonstartmenu|commonstartup|commontemplates|computername|dao|dotnet11|dotnet2032|dotnet2064|dotnet20|dotnet4032|dotnet4064|dotnet40|fonts|groupname|group|hwnd|language|localappdata|log|pf32|pf64|pf|sd|sendto|srcexe|src|sysuserinfoname|sysuserinfoorg|syswow64|sys|tmp|uninstallexe|usercf|userinfoname|userinfoorg|userinfoserial|username|userpf|win|wizardhwnd)}</string>
+                    <key>name</key>
+                    <string>constant.other.inno</string>
+                </dict>
+                <dict>
+                    <key>match</key>
+                    <string>%\w+</string>
+                    <key>name</key>
+                    <string>variable.other.inno</string>
+                </dict>
+            </array>
+        </dict>
+    </dict>
 
     <key>scopeName</key>
     <string>source.inno</string>

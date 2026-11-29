@@ -37,6 +37,9 @@ jobs:
       - name: Run Linter
         run: npm run lint
 
+      - name: Run Grammar Tests
+        run: npm test
+
       - name: Package Extension
         id: packageExtension
         uses: HaaLeo/publish-vscode-extension@v1
