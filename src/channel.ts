@@ -3,17 +3,19 @@ import { getConfig } from './util';
 
 class Channel {
     private outputChannel: vscode.OutputChannel;
-    private alwaysShowOutput: boolean;
 
     constructor() {
         this.outputChannel = vscode.window.createOutputChannel('Inno Setup');
-        this.alwaysShowOutput = getConfig<boolean>('alwaysShowOutput', true);
+    }
+
+    private shouldAlwaysShow(): boolean {
+        return getConfig<boolean>('alwaysShowOutput', true);
     }
 
     public clear(): void {
         this.outputChannel.clear();
 
-        if (this.alwaysShowOutput) {
+        if (this.shouldAlwaysShow()) {
             this.show();
         }
     }
@@ -22,18 +24,18 @@ class Channel {
         this.outputChannel.dispose();
     }
 
-    async append(input: string): Promise<void> {
+    append(input: string): void {
         this.outputChannel.append(input);
 
-        if (this.alwaysShowOutput) {
+        if (this.shouldAlwaysShow()) {
             this.show();
         }
     }
 
-    async appendLine(input: string): Promise<void> {
+    appendLine(input: string): void {
         this.outputChannel.appendLine(input);
 
-        if (this.alwaysShowOutput) {
+        if (this.shouldAlwaysShow()) {
             this.show();
         }
     }
