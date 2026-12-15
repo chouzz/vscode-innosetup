@@ -1,3 +1,27 @@
+# v1.13.0 [#](https://github.com/chouzz/vscode-innosetup/releases/tag/v1.13.0)
+
+### Features & Improvements
+
+- Sync Inno Setup 6.7 `[Setup]` directives, constants, and section parameters across hover docs and syntax grammar with bidirectional validation tests (#152)
+- Implement context-aware, case-insensitive hover documentation for `[Setup]`, `[LangOptions]`, section parameters, common parameters, and `{constants}` (#149)
+- Pre-compile `isetup.xml` into structured Markdown JSON at build time instead of parsing XML at runtime (#148)
+- Deduplicate constant/variable grammar rules, add 20 missing Inno Setup 6 constants, and improve section header, `[Code]` boundary, and quoted string highlighting (#151)
+- Support `innosetup.scriptPath` and custom task overrides in `BuildTaskProvider` while fixing stale task caching (#147)
+
+### Bug Fixes
+
+- Prevent `createTask` from overwriting existing `.vscode/tasks.json` entries (#141)
+- Handle `ISCC` spawn errors cleanly, stream output without splitting lines, and fix compiled output file detection (#142)
+- Fix line and column capture groups in `problemMatchers` so compiler diagnostics jump to the exact position (#143)
+- Fix wildcard regex and constant typo in `inno-pascal` grammar (#144)
+- Fix malformed snippet placeholders and mismatched `DisableDirPage=auto` snippet body (#145)
+
+### Architecture & Performance
+
+- Remove `@vscode/extension-telemetry` (zero runtime dependencies), reducing the bundled extension from 675 KiB to 13.1 KiB and VSIX package from 1.14 MB to ~256 KB (#150)
+- Unify configuration reading, script path resolution, and extension lifecycle/resource disposal (#146)
+- Enable TypeScript strict mode, CI type checking, and unit test suite (#140)
+
 # v1.12.1 [#](https://github.com/chouzz/vscode-innosetup/releases/tag/v1.12.1)
 
 - Fix ISPP preprocessor comments highlighting (#138)
