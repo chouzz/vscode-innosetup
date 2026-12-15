@@ -11,13 +11,14 @@
     "url": "https://github.com/chouzz"
   },
   "scripts": {
-    "compile": "webpack --mode development",
-    "build": "webpack --mode production",
+    "build:docs": "node scripts/build-docs.js",
+    "compile": "npm run build:docs && webpack --mode development",
+    "build": "npm run build:docs && webpack --mode production",
     "typecheck": "tsc --noEmit",
     "fix": "eslint --fix ./src",
     "lint": "eslint src test --ext ts --ignore-path .gitignore",
     "test:grammar": "vscode-tmgrammar-test \"test/syntax/**/*.iss\"",
-    "test:unit": "node -e \"require('fs').rmSync('out-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node --test \"out-test/test/unit/**/*.test.js\"",
+    "test:unit": "npm run build:docs && node -e \"require('fs').rmSync('out-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node --test \"out-test/test/unit/**/*.test.js\"",
     "test": "npm run test:grammar && npm run test:unit",
     "vscode:prepublish": "npm run build",
     "prepare": "husky install"
