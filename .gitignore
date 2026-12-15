@@ -2,6 +2,7 @@
 .eslintcache
 *.map
 lib/
+out-test/
 tsconfig.tsbuildinfo
 
 # Package managers

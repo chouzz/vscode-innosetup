@@ -45,9 +45,9 @@ export class IsetupParser {
 
     public parse(str: string): LanguageContext {
         const lines = str.split('\n');
-        let lastState = State.none;
+        let lastState: State = State.none;
         for (let i = 0; i < lines.length; i++) {
-            let state = this.checkState(lines[i]) || lastState;
+            let state: State = this.checkState(lines[i]) || lastState;
             switch (state) {
                 case State.constantsParsing:
                     state = this.processConstants(lines[i]);
@@ -72,7 +72,7 @@ export class IsetupParser {
         };
     }
 
-    private processResult(): Variable {
+    private processResult(): Variable | undefined {
         IGNORE_LABELS.forEach((el) => this._description.replace(el, ''));
         if (this._value && this._description) {
             return {

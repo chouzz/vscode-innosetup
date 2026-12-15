@@ -1,0 +1,12 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "incremental": false,
+        "rootDir": ".",
+        "outDir": "out-test"
+    },
+    "include": [
+        "src/**/*.ts",
+        "test/unit/**/*.ts"
+    ]
+}

@@ -2,17 +2,21 @@
     "compilerOptions": {
         "module": "commonjs",
         "lib": [
-            "es2015"
+            "es2020"
         ],
         "target": "es6",
         "incremental": true,
         "outDir": "lib",
+        "strict": true,
+        "skipLibCheck": true,
         "noFallthroughCasesInSwitch": true,
-        "noImplicitAny": false,
         "removeComments": false,
         "rootDir": "src",
         "sourceMap": true
     },
+    "include": [
+        "src/**/*.ts"
+    ],
     "exclude": [
         ".vscode-test",
         "node_modules"

@@ -7,8 +7,8 @@ import { detectOutfile, getConfig, runInstaller } from './util';
 import { outputChannel } from './channel';
 
 async function build(): Promise<void> {
-    const pathToIscc = getConfig<string>('pathToIscc');
-    const showNotifications = getConfig<string>('showNotifications');
+    const pathToIscc = getConfig<string>('pathToIscc', 'ISCC.exe');
+    const showNotifications = getConfig<boolean>('showNotifications', true);
     const scriptPath = getConfig<string>('scriptPath');
 
     if (pathToIscc === 'ISCC.exe' && platform() !== 'win32') {
@@ -18,7 +18,11 @@ async function build(): Promise<void> {
         return;
     }
 
-    const doc = window.activeTextEditor.document;
+    const editor = window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    const doc = editor.document;
     const scriptFile = getScriptFile(doc.fileName, scriptPath);
 
     doc.save().then(async () => {
@@ -45,13 +49,16 @@ async function build(): Promise<void> {
             const openButton = platform() === 'win32' && outFile !== '' ? 'Run' : null;
             if (code === 0) {
                 if (showNotifications) {
-                    window
-                        .showInformationMessage(`Successfully compiled '${scriptFile}'`, openButton)
-                        .then(async (choice) => {
+                    const message = `Successfully compiled '${scriptFile}'`;
+                    if (openButton) {
+                        window.showInformationMessage(message, openButton).then(async (choice) => {
                             if (choice === 'Run') {
                                 await runInstaller(outFile);
                             }
                         });
+                    } else {
+                        window.showInformationMessage(message);
+                    }
                 }
             } else {
                 outputChannel.show(true);

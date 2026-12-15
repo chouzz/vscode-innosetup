@@ -11,8 +11,8 @@ async function createTask(): Promise<void> {
         );
         return;
     }
-    const alwaysOpenBuildTask = getConfig('alwaysOpenBuildTask');
-    const pathToIscc = getConfig('pathToIscc');
+    const alwaysOpenBuildTask = getConfig<boolean>('alwaysOpenBuildTask', true);
+    const pathToIscc = getConfig<string>('pathToIscc', 'ISCC.exe');
 
     const taskFile = {
         version: '2.0.0',
@@ -48,7 +48,7 @@ async function createTask(): Promise<void> {
     try {
         await fs.writeFile(buildFile, jsonString);
     } catch (error) {
-        vscode.window.showErrorMessage(error.toString());
+        vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
     }
 
     if (alwaysOpenBuildTask === false) {

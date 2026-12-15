@@ -13,9 +13,12 @@
   "scripts": {
     "compile": "webpack --mode development",
     "build": "webpack --mode production",
+    "typecheck": "tsc --noEmit",
     "fix": "eslint --fix ./src",
-    "lint": "eslint src --ext ts --ignore-path .gitignore",
-    "test": "vscode-tmgrammar-test \"test/**/*.iss\"",
+    "lint": "eslint src test --ext ts --ignore-path .gitignore",
+    "test:grammar": "vscode-tmgrammar-test \"test/syntax/**/*.iss\"",
+    "test:unit": "node -e \"require('fs').rmSync('out-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node --test \"out-test/test/unit/**/*.test.js\"",
+    "test": "npm run test:grammar && npm run test:unit",
     "vscode:prepublish": "npm run build",
     "prepare": "husky install"
   },
@@ -252,13 +255,9 @@
     ]
   },
   "devDependencies": {
-    "@babel/core": "^7.20.7",
-    "@babel/preset-env": "^7.20.2",
-    "@babel/register": "^7.18.9",
     "@types/node": "^18.11.9",
     "@types/vscode": "^1.65.0",
     "@typescript-eslint/eslint-plugin": "^5.45.1",
-    "@typescript-eslint/eslint-plugin-tslint": "^5.45.1",
     "@typescript-eslint/parser": "^5.45.1",
     "esbuild": "^0.15.16",
     "esbuild-loader": "^2.20.0",
@@ -269,11 +268,6 @@
     "vscode-tmgrammar-test": "^0.1.3",
     "webpack": "^5.75.0",
     "webpack-cli": "^5.0.1"
-  },
-  "babel": {
-    "presets": [
-      "@babel/env"
-    ]
   },
   "dependencies": {
     "@vscode/extension-telemetry": "^0.7.7"

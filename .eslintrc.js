@@ -3,7 +3,6 @@ module.exports = {
     parser: '@typescript-eslint/parser',
     plugins: [
         '@typescript-eslint',
-        '@typescript-eslint/eslint-plugin-tslint',
         'eslint-plugin-import',
     ],
     env: {
