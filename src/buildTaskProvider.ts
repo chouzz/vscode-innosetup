@@ -2,7 +2,6 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as cp from 'child_process';
 import { getInnoSetupConfig, PROBLEM_MATCHERS, resolveWorkspaceFolder } from './config';
-import * as telemetry from './telemetry';
 
 export interface BuildTaskDefinition extends vscode.TaskDefinition {
     type: string;
@@ -30,8 +29,6 @@ export class BuildTaskProvider implements vscode.TaskProvider {
     static buildSourceStr = 'innosetup';
 
     public provideTasks(_token?: vscode.CancellationToken): vscode.ProviderResult<vscode.Task[]> {
-        telemetry.sendTelemetryEvent('innosetup.tasks.provideTasks');
-
         const editor = vscode.window.activeTextEditor;
         const workspaceFolder = resolveWorkspaceFolder(editor?.document.uri);
         const config = getInnoSetupConfig(workspaceFolder?.uri);
@@ -57,8 +54,6 @@ export class BuildTaskProvider implements vscode.TaskProvider {
     }
 
     public resolveTask(task: vscode.Task, _token?: vscode.CancellationToken): vscode.ProviderResult<vscode.Task> {
-        telemetry.sendTelemetryEvent('innosetup.tasks.resolveTask');
-
         if (task.definition.type !== BuildTaskProvider.buildScriptType) {
             return undefined;
         }
