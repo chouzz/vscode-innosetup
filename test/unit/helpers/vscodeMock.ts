@@ -4,6 +4,7 @@ import * as path from 'path';
 export interface MockTextDocument {
     uri: { fsPath: string };
     fileName: string;
+    languageId?: string;
     isDirty?: boolean;
     save: () => Promise<boolean>;
 }
@@ -37,6 +38,7 @@ type LoadFn = (request: string, parent: NodeModule | null, isMain: boolean) => u
 
 interface VscodeMockState {
     configValues: Record<string, unknown>;
+    scopedConfigValues: Record<string, Record<string, unknown>>;
     workspaceFolders: MockWorkspaceFolder[] | undefined;
     activeTextEditor: MockTextEditor | undefined;
     textDocuments: MockTextDocument[];
@@ -52,6 +54,7 @@ interface VscodeMockState {
 
 const state: VscodeMockState = {
     configValues: {},
+    scopedConfigValues: {},
     workspaceFolders: undefined,
     activeTextEditor: undefined,
     textDocuments: [],
@@ -156,8 +159,18 @@ export const vscodeMock = {
         get textDocuments(): MockTextDocument[] {
             return state.textDocuments;
         },
-        getConfiguration: (_section?: string) => ({
+        getConfiguration: (_section?: string, scope?: unknown) => ({
             get: <T>(key: string, defaultValue?: T): T | undefined => {
+                const scopePath =
+                    scope && typeof scope === 'object' && 'fsPath' in scope
+                        ? String((scope as { fsPath: string }).fsPath)
+                        : undefined;
+                if (scopePath && state.scopedConfigValues[scopePath]) {
+                    const scoped = state.scopedConfigValues[scopePath];
+                    if (Object.prototype.hasOwnProperty.call(scoped, key) && scoped[key] !== undefined) {
+                        return scoped[key] as T;
+                    }
+                }
                 if (Object.prototype.hasOwnProperty.call(state.configValues, key)) {
                     const value = state.configValues[key];
                     if (value !== undefined) {
@@ -187,6 +200,7 @@ export const vscodeMock = {
         },
     },
     commands: {
+        registerCommand: () => ({ dispose: () => undefined }),
         registerTextEditorCommand: () => ({ dispose: () => undefined }),
     },
     tasks: {
@@ -216,6 +230,7 @@ export function installVscodeMock(): void {
 
 export function resetVscodeMock(): void {
     state.configValues = {};
+    state.scopedConfigValues = {};
     state.workspaceFolders = undefined;
     state.activeTextEditor = undefined;
     state.textDocuments = [];
@@ -231,6 +246,10 @@ export function resetVscodeMock(): void {
 
 export function setConfigValues(values: Record<string, unknown>): void {
     state.configValues = { ...values };
+}
+
+export function setScopedConfigValues(scopeFsPath: string, values: Record<string, unknown>): void {
+    state.scopedConfigValues[scopeFsPath] = { ...values };
 }
 
 export function setWorkspaceFolders(folders: MockWorkspaceFolder[] | undefined): void {

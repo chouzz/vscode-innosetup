@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
-import { getConfig } from './util';
+import { getInnoSetupConfig } from './config';
 
-class Channel {
+export class InnoSetupChannel implements vscode.Disposable {
     private outputChannel: vscode.OutputChannel;
 
     constructor() {
@@ -9,7 +9,7 @@ class Channel {
     }
 
     private shouldAlwaysShow(): boolean {
-        return getConfig<boolean>('alwaysShowOutput', true);
+        return getInnoSetupConfig().alwaysShowOutput;
     }
 
     public clear(): void {
@@ -20,11 +20,11 @@ class Channel {
         }
     }
 
-    dispose(): void {
+    public dispose(): void {
         this.outputChannel.dispose();
     }
 
-    append(input: string): void {
+    public append(input: string): void {
         this.outputChannel.append(input);
 
         if (this.shouldAlwaysShow()) {
@@ -32,7 +32,7 @@ class Channel {
         }
     }
 
-    appendLine(input: string): void {
+    public appendLine(input: string): void {
         this.outputChannel.appendLine(input);
 
         if (this.shouldAlwaysShow()) {
@@ -40,13 +40,11 @@ class Channel {
         }
     }
 
-    hide(): void {
+    public hide(): void {
         this.outputChannel.hide();
     }
 
-    show(preserveFocus = true): void {
+    public show(preserveFocus = true): void {
         this.outputChannel.show(preserveFocus);
     }
 }
-
-export const outputChannel = new Channel();

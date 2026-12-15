@@ -9,7 +9,7 @@ import {
 import { beforeEach, describe, it } from 'node:test';
 import * as assert from 'node:assert/strict';
 import * as path from 'path';
-import { outputChannel } from '../../src/channel';
+import { InnoSetupChannel } from '../../src/channel';
 import { build, getScriptFile } from '../../src/iscc';
 import { extractOutfileFromOutput } from '../../src/util';
 
@@ -75,18 +75,19 @@ describe('iscc.getScriptFile', () => {
     });
 });
 
-describe('channel.outputChannel', () => {
+describe('channel.InnoSetupChannel', () => {
     beforeEach(() => {
         resetVscodeMock();
     });
 
     it('reads alwaysShowOutput dynamically without caching constructor value', () => {
+        const channel = new InnoSetupChannel();
         setConfigValues({ alwaysShowOutput: false });
-        outputChannel.appendLine('quiet line');
+        channel.appendLine('quiet line');
         assert.equal(getVscodeMockState().outputShown, false);
 
         setConfigValues({ alwaysShowOutput: true });
-        outputChannel.append('loud chunk');
+        channel.append('loud chunk');
         assert.equal(getVscodeMockState().outputShown, true);
     });
 });
@@ -133,7 +134,8 @@ describe('iscc.build', () => {
             },
         ]);
 
-        await build();
+        const channel = new InnoSetupChannel();
+        await build(channel);
 
         assert.equal(activeSaved, true);
         assert.equal(targetSaved, true);
@@ -155,10 +157,55 @@ describe('iscc.build', () => {
         });
         setConfigValues({ pathToIscc: '__nonexistent_iscc_compiler_for_test__' });
 
-        await build();
+        const channel = new InnoSetupChannel();
+        await build(channel);
 
         const state = getVscodeMockState();
         assert.equal(state.outputClearedCount, 0);
         assert.equal(state.messages.length, 0);
+    });
+
+    it('compiles configured scriptPath even when activeTextEditor is undefined', async () => {
+        let targetSaved = false;
+        const root = path.resolve('/tmp/innosetup-project');
+        const targetFile = path.join(root, 'main.iss');
+
+        setWorkspaceFolders([{ uri: { fsPath: root } }]);
+        setConfigValues({
+            pathToIscc: '__nonexistent_iscc_compiler_for_test__',
+            scriptPath: 'main.iss',
+            showNotifications: true,
+        });
+        setTextDocuments([
+            {
+                uri: { fsPath: targetFile },
+                fileName: targetFile,
+                isDirty: true,
+                save: async () => {
+                    targetSaved = true;
+                    return true;
+                },
+            },
+        ]);
+
+        const channel = new InnoSetupChannel();
+        await build(channel);
+
+        assert.equal(targetSaved, true);
+        const state = getVscodeMockState();
+        assert.equal(state.messages.length, 1);
+        assert.equal(state.messages[0].level, 'error');
+        assert.match(state.messages[0].message, /Unable to start ISCC compiler/);
+    });
+
+    it('shows warning when neither activeTextEditor nor scriptPath is configured', async () => {
+        setConfigValues({ pathToIscc: '__nonexistent_iscc_compiler_for_test__' });
+        const channel = new InnoSetupChannel();
+        await build(channel);
+
+        const state = getVscodeMockState();
+        assert.equal(state.messages.length, 1);
+        assert.equal(state.messages[0].level, 'warning');
+        assert.match(state.messages[0].message, /No active Inno Setup script/);
     });
 });

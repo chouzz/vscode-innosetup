@@ -16,7 +16,7 @@ export class BuildTaskProvider implements vscode.TaskProvider {
     static buildSourceStr = 'innosetup';
     private tasks: vscode.Task[] | undefined;
     public provideTasks(token?: vscode.CancellationToken): vscode.ProviderResult<vscode.Task[]> {
-        telemetry.reporter.sendTelemetryEvent('innosetup.tasks.provideTasks');
+        telemetry.sendTelemetryEvent('innosetup.tasks.provideTasks');
         if (this.tasks) {
             return this.tasks;
         }
@@ -34,7 +34,7 @@ export class BuildTaskProvider implements vscode.TaskProvider {
         return this.tasks;
     }
     public resolveTask(task: vscode.Task, token?: vscode.CancellationToken): vscode.ProviderResult<vscode.Task> {
-        telemetry.reporter.sendTelemetryEvent('innosetup.tasks.resolveTask');
+        telemetry.sendTelemetryEvent('innosetup.tasks.resolveTask');
         return this.getTask(task.definition.command, task.definition.args, task.definition as BuildTaskDefinition);
     }
 
