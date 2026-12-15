@@ -1,23 +1,26 @@
 import { existsSync } from 'fs';
 import { platform } from 'os';
-import { spawn } from 'child_process';
+import { ChildProcess, spawn } from 'child_process';
 import * as vscode from 'vscode';
 
-function detectOutfile(line: string): string {
-    if (line.indexOf('Resulting Setup program filename is:') !== -1) {
-        const regex = /\r?\n(.*\.exe)\s*$/g;
-        const result = regex.exec(line.toString());
+const OUTFILE_REGEX = /Resulting Setup program filename is:\r?\n([^\r\n]+\.exe)[ \t]*(?:\r?\n|$)/i;
 
-        if (result && result[1]) {
-            try {
-                return existsSync(result[1]) === true ? result[1] : '';
-            } catch (e) {
-                return '';
-            }
-        }
+function extractOutfileFromOutput(output: string, fileExists: (filePath: string) => boolean = existsSync): string {
+    const match = OUTFILE_REGEX.exec(output);
+    if (!match || !match[1]) {
+        return '';
     }
 
-    return '';
+    const candidate = match[1].trim();
+    try {
+        return fileExists(candidate) ? candidate : '';
+    } catch {
+        return '';
+    }
+}
+
+function detectOutfile(line: string): string {
+    return extractOutfileFromOutput(line);
 }
 
 function getConfig<T>(section: string): T | undefined;
@@ -30,11 +33,19 @@ function getConfig<T>(section: string, defaultValue?: T): T | undefined {
 async function runInstaller(outFile: string): Promise<void> {
     const useWineToRun = getConfig<boolean>('useWineToRun', false);
 
+    let child: ChildProcess | undefined;
     if (platform() === 'win32') {
-        spawn(outFile);
+        child = spawn(outFile, [], { detached: true, stdio: 'ignore' });
     } else if (useWineToRun === true) {
-        spawn('wine', [outFile]);
+        child = spawn('wine', [outFile], { detached: true, stdio: 'ignore' });
+    }
+
+    if (child) {
+        child.on('error', (err) => {
+            vscode.window.showErrorMessage(`Failed to run installer '${outFile}': ${err.message}`);
+        });
+        child.unref();
     }
 }
 
-export { detectOutfile, runInstaller, getConfig };
+export { detectOutfile, extractOutfileFromOutput, getConfig, runInstaller };
