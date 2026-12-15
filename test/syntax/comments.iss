@@ -53,13 +53,13 @@ AppId=MustNotBeSwallowedByComment
 #define Dir = "C:\App\ /* not comment */ ; not comment" ; real comment
 ;^^^^^^ keyword.other.inno
 ;           ^ keyword.operator.comparison.inno
-;             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.back.inno
+;             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.double.inno
 ;                      ^^^^^^^^^^^^^^^^^ - comment.block.inno
 ;                                        ^^^^^^^^^^^^^ - comment.line.semicolon.inno
 ;                                                         ^^^^^^^^^^^^^^ comment.line.semicolon.inno
 
 #define Single = 'a /* not comment */ ; not comment' ; real comment
-;                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.back.inno
+;                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.single.inno
 ;                   ^^^^^^^^^^^^^^^^^ - comment.block.inno
 ;                                     ^^^^^^^^^^^^^ - comment.line.semicolon.inno
 ;                                                    ^^^^^^^^^^^^^^ comment.line.semicolon.inno
