@@ -1,4 +1,5 @@
 import { CompiledDocs } from './docsSchema';
+import { SUPPLEMENTAL_DOCS } from './supplementalDocs';
 
 const SECTION_TOPIC_MAP: Record<string, string[]> = {
     typessection: ['types'],
@@ -407,6 +408,22 @@ export function compileIsetupXml(xml: string): CompiledDocs {
                     docs.sectionParams[section][entry.key] = entry.markdown;
                 }
             }
+        }
+    }
+
+    for (const [key, doc] of Object.entries(SUPPLEMENTAL_DOCS.constants)) {
+        if (!Object.prototype.hasOwnProperty.call(docs.constants, key)) {
+            docs.constants[key] = doc;
+        }
+    }
+    for (const [key, doc] of Object.entries(SUPPLEMENTAL_DOCS.setupDirectives)) {
+        if (!Object.prototype.hasOwnProperty.call(docs.directives.setup, key)) {
+            docs.directives.setup[key] = doc;
+        }
+    }
+    for (const [key, doc] of Object.entries(SUPPLEMENTAL_DOCS.commonParams)) {
+        if (!Object.prototype.hasOwnProperty.call(docs.commonParams, key)) {
+            docs.commonParams[key] = doc;
         }
     }
 

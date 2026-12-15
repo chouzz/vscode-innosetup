@@ -161,6 +161,26 @@ describe('hoverProvider.InnoSetupHoverProvider', async () => {
         assert.match(markdownText(await hoverAt(provider, lines, 9, 54)), /`Tasks`/);
     });
 
+    it('resolves Inno Setup 6.7 directives and Check/BeforeInstall/AfterInstall parameters', async () => {
+        const lines = [
+            '[Setup]',
+            'WizardBackColor=clWhite',
+            'WizardBackImageFileDynamicDark=bg-dark.png',
+            'WizardImageFileDynamicDark=side-dark.png',
+            'WizardImageOpacity=200',
+            '[Files]',
+            'Source: "app.exe"; DestDir: "{app}"; Check: ShouldInstall; BeforeInstall: PreStep; AfterInstall: PostStep',
+        ];
+
+        assert.match(markdownText(await hoverAt(provider, lines, 1, 4)), /WizardBackColor/);
+        assert.match(markdownText(await hoverAt(provider, lines, 2, 4)), /WizardBackImageFileDynamicDark/);
+        assert.match(markdownText(await hoverAt(provider, lines, 3, 4)), /WizardImageFileDynamicDark/);
+        assert.match(markdownText(await hoverAt(provider, lines, 4, 4)), /WizardImageOpacity/);
+        assert.match(markdownText(await hoverAt(provider, lines, 6, 38)), /boolean/i);
+        assert.match(markdownText(await hoverAt(provider, lines, 6, 62)), /BeforeInstall/);
+        assert.match(markdownText(await hoverAt(provider, lines, 6, 86)), /AfterInstall/);
+    });
+
     it('avoids false positives in comments, section headers, quoted text, and [Code] Pascal code', async () => {
         const lines = [
             '; AppName=ShouldNotTrigger',
