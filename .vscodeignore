@@ -1,5 +1,5 @@
 # Development
-*.map
+**/*.map
 .circleci/
 .editorconfig
 .eslintrc*
@@ -23,10 +23,12 @@ yarn-error.log
 # Project specific
 *.vsix
 images/logo.svg
+isetup.xml
 out-test/
 scripts/
 test/
 todo.md
+tsconfig.test.json
 .vscode
 .github
 .husky

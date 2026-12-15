@@ -120,12 +120,39 @@ export const vscodeMock = {
             public problemMatchers?: string[],
         ) {}
     },
+    Position: class Position {
+        constructor(
+            public readonly line: number,
+            public readonly character: number,
+        ) {}
+    },
+    Range: class Range {
+        public readonly start: { line: number; character: number };
+        public readonly end: { line: number; character: number };
+        constructor(
+            startOrLine: number | { line: number; character: number },
+            startCharOrEnd: number | { line: number; character: number },
+            endLine?: number,
+            endCharacter?: number,
+        ) {
+            if (typeof startOrLine === 'number' && typeof startCharOrEnd === 'number') {
+                this.start = { line: startOrLine, character: startCharOrEnd };
+                this.end = { line: endLine ?? startOrLine, character: endCharacter ?? startCharOrEnd };
+            } else {
+                this.start = startOrLine as { line: number; character: number };
+                this.end = startCharOrEnd as { line: number; character: number };
+            }
+        }
+    },
     MarkdownString: class MarkdownString {
         supportHtml = false;
         constructor(public value = '') {}
     },
     Hover: class Hover {
-        constructor(public contents: unknown) {}
+        constructor(
+            public contents: unknown,
+            public range?: unknown,
+        ) {}
     },
     window: {
         get activeTextEditor(): MockTextEditor | undefined {
