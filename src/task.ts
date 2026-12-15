@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import { getConfig } from './util';
+import { getInnoSetupConfig, PROBLEM_MATCHERS, resolveWorkspaceFolder } from './config';
 
 export interface InnoSetupTaskConfig {
     label: string;
@@ -34,7 +34,7 @@ function buildInnoSetupTask(pathToIscc: string, scriptPath?: string, isDefault =
             reveal: 'always',
             echo: false,
         },
-        problemMatcher: ['$innosetup-6-error', '$innosetup-5-error', '$innosetup-5-warning'],
+        problemMatcher: [...PROBLEM_MATCHERS],
         group: isDefault ? { kind: 'build', isDefault: true } : 'build',
     };
 }
@@ -111,10 +111,7 @@ async function readExistingTasksFile(filePath: string): Promise<string | undefin
 }
 
 async function createTask(): Promise<void> {
-    const activeUri = vscode.window.activeTextEditor?.document.uri;
-    const workspaceFolder =
-        (activeUri ? vscode.workspace.getWorkspaceFolder(activeUri) : undefined) ??
-        vscode.workspace.workspaceFolders?.[0];
+    const workspaceFolder = resolveWorkspaceFolder(vscode.window.activeTextEditor?.document.uri);
     if (!workspaceFolder) {
         vscode.window.showErrorMessage(
             'Task support is only available when working on a workspace folder. It is not available when editing single files.',
@@ -122,9 +119,7 @@ async function createTask(): Promise<void> {
         return;
     }
 
-    const alwaysOpenBuildTask = getConfig<boolean>('alwaysOpenBuildTask', true);
-    const pathToIscc = getConfig<string>('pathToIscc', 'ISCC.exe');
-    const scriptPath = getConfig<string>('scriptPath');
+    const { alwaysOpenBuildTask, pathToIscc, scriptPath } = getInnoSetupConfig(workspaceFolder.uri);
 
     const dotFolder: string = join(workspaceFolder.uri.fsPath, '.vscode');
     const buildFile: string = join(dotFolder, 'tasks.json');

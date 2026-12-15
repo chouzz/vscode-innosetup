@@ -2,6 +2,7 @@ import { existsSync } from 'fs';
 import { platform } from 'os';
 import { ChildProcess, spawn } from 'child_process';
 import * as vscode from 'vscode';
+import { getInnoSetupConfig } from './config';
 
 const OUTFILE_REGEX = /Resulting Setup program filename is:\r?\n([^\r\n]+\.exe)[ \t]*(?:\r?\n|$)/i;
 
@@ -31,7 +32,7 @@ function getConfig<T>(section: string, defaultValue?: T): T | undefined {
 }
 
 async function runInstaller(outFile: string): Promise<void> {
-    const useWineToRun = getConfig<boolean>('useWineToRun', false);
+    const { useWineToRun } = getInnoSetupConfig();
 
     let child: ChildProcess | undefined;
     if (platform() === 'win32') {

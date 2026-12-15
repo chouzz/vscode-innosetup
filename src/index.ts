@@ -1,32 +1,28 @@
 import * as vscode from 'vscode';
 import { BuildTaskProvider } from './buildTaskProvider';
+import { InnoSetupChannel } from './channel';
 import * as hoverProvider from './hoverProvider';
-import * as telemetry from './telemetry';
-// Load package components
 import { build } from './iscc';
-import { outputChannel } from './channel';
 import { createTask } from './task';
+import * as telemetry from './telemetry';
 
 async function activate(context: vscode.ExtensionContext): Promise<void> {
     telemetry.activate(context);
-    context.subscriptions.push(outputChannel);
+
+    const channel = new InnoSetupChannel();
+    context.subscriptions.push(channel);
+
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand(
-            'extension.innosetup.compile',
-            async () => {
-                telemetry.reporter.sendTelemetryEvent('innosetup.compile');
-                return await build();
-            },
-        ),
+        vscode.commands.registerCommand('extension.innosetup.compile', async () => {
+            telemetry.sendTelemetryEvent('innosetup.compile');
+            return await build(channel);
+        }),
     );
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand(
-            'extension.innosetup.create-build-task',
-            async () => {
-                telemetry.reporter.sendTelemetryEvent('innosetup.create-build-task');
-                return await createTask();
-            },
-        ),
+        vscode.commands.registerCommand('extension.innosetup.create-build-task', async () => {
+            telemetry.sendTelemetryEvent('innosetup.create-build-task');
+            return await createTask();
+        }),
     );
     context.subscriptions.push(
         vscode.tasks.registerTaskProvider(BuildTaskProvider.buildScriptType, new BuildTaskProvider()),
@@ -35,4 +31,8 @@ async function activate(context: vscode.ExtensionContext): Promise<void> {
     hoverProvider.activate(context);
 }
 
-export { activate };
+function deactivate(): void {
+    // Disposables are managed through context.subscriptions
+}
+
+export { activate, deactivate };

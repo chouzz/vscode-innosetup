@@ -3,37 +3,36 @@ import { window, workspace } from 'vscode';
 import * as path from 'path';
 import { platform } from 'os';
 import { spawn } from 'child_process';
-import { extractOutfileFromOutput, getConfig, runInstaller } from './util';
-import { outputChannel } from './channel';
+import { DEFAULT_ISCC_PATH, getInnoSetupConfig, resolveScriptFile, resolveWorkspaceFolder } from './config';
+import { extractOutfileFromOutput, runInstaller } from './util';
+import { InnoSetupChannel } from './channel';
 
-async function build(): Promise<void> {
-    const pathToIscc = getConfig<string>('pathToIscc', 'ISCC.exe');
-    const showNotifications = getConfig<boolean>('showNotifications', true);
-    const scriptPath = getConfig<string>('scriptPath');
+async function build(channel?: InnoSetupChannel): Promise<void> {
+    const activeDoc = window.activeTextEditor?.document;
+    const workspaceFolder = resolveWorkspaceFolder(activeDoc?.uri);
+    const config = getInnoSetupConfig(workspaceFolder?.uri);
 
-    if (pathToIscc === 'ISCC.exe' && platform() !== 'win32') {
+    if (config.pathToIscc === DEFAULT_ISCC_PATH && platform() !== 'win32') {
         window.showWarningMessage(
             'This command is only available on Windows. See README for workarounds on non-Windows.',
         );
         return;
     }
 
-    const editor = window.activeTextEditor;
-    if (!editor) {
+    const scriptFile = resolveScriptFile(activeDoc?.fileName, config.scriptPath, workspaceFolder?.uri.fsPath);
+    if (!scriptFile) {
+        window.showWarningMessage('No active Inno Setup script or "innosetup.scriptPath" configured.');
         return;
     }
 
-    const doc = editor.document;
-    const workspaceRoot =
-        workspace.getWorkspaceFolder(doc.uri)?.uri.fsPath ?? workspace.workspaceFolders?.[0]?.uri.fsPath;
-    const scriptFile = getScriptFile(doc.fileName, scriptPath, workspaceRoot);
-
-    const saved = await doc.save();
-    if (!saved) {
-        return;
+    if (activeDoc) {
+        const saved = await activeDoc.save();
+        if (!saved) {
+            return;
+        }
     }
 
-    if (path.resolve(scriptFile) !== path.resolve(doc.fileName)) {
+    if (!activeDoc || path.resolve(scriptFile) !== path.resolve(activeDoc.fileName)) {
         const targetDoc = workspace.textDocuments.find(
             (openDoc) => openDoc.isDirty && path.resolve(openDoc.fileName) === path.resolve(scriptFile),
         );
@@ -45,34 +44,35 @@ async function build(): Promise<void> {
         }
     }
 
-    outputChannel.clear();
+    const targetChannel = channel ?? new InnoSetupChannel();
+    targetChannel.clear();
 
     return new Promise<void>((resolve) => {
-        const iscc = spawn(pathToIscc, [scriptFile]);
+        const iscc = spawn(config.pathToIscc, [scriptFile]);
         let stdoutBuffer = '';
         let hasErrored = false;
 
         iscc.stdout.on('data', (chunk: Buffer) => {
             const text = chunk.toString();
             stdoutBuffer += text;
-            outputChannel.append(text);
+            targetChannel.append(text);
         });
 
         iscc.stderr.on('data', (chunk: Buffer) => {
-            outputChannel.append(chunk.toString());
+            targetChannel.append(chunk.toString());
         });
 
         iscc.on('error', (err: NodeJS.ErrnoException) => {
             hasErrored = true;
             const errorMessage =
                 err.code === 'ENOENT'
-                    ? `Unable to start ISCC compiler (${pathToIscc}). Check your "innosetup.pathToIscc" setting or PATH.`
+                    ? `Unable to start ISCC compiler (${config.pathToIscc}). Check your "innosetup.pathToIscc" setting or PATH.`
                     : `Failed to start ISCC compiler: ${err.message}`;
 
-            outputChannel.appendLine(errorMessage);
-            outputChannel.show(true);
+            targetChannel.appendLine(errorMessage);
+            targetChannel.show(true);
 
-            if (showNotifications) {
+            if (config.showNotifications) {
                 window.showErrorMessage(errorMessage);
             }
             resolve();
@@ -88,7 +88,7 @@ async function build(): Promise<void> {
             const openButton = platform() === 'win32' && outFile !== '' ? 'Run' : undefined;
 
             if (code === 0) {
-                if (showNotifications) {
+                if (config.showNotifications) {
                     const message = `Successfully compiled '${scriptFile}'`;
                     if (openButton) {
                         window.showInformationMessage(message, openButton).then(async (choice) => {
@@ -101,8 +101,8 @@ async function build(): Promise<void> {
                     }
                 }
             } else {
-                outputChannel.show(true);
-                if (showNotifications) {
+                targetChannel.show(true);
+                if (config.showNotifications) {
                     window.showErrorMessage('Compilation failed, see output for details');
                 }
             }
@@ -113,17 +113,7 @@ async function build(): Promise<void> {
 }
 
 function getScriptFile(activeFile: string, scriptPath?: string, workspaceRoot?: string): string {
-    const trimmed = scriptPath?.trim();
-    if (!trimmed) {
-        return activeFile;
-    }
-
-    if (path.isAbsolute(trimmed)) {
-        return trimmed;
-    }
-
-    const root = workspaceRoot || path.dirname(activeFile);
-    return path.join(root, trimmed);
+    return resolveScriptFile(activeFile, scriptPath, workspaceRoot) ?? activeFile;
 }
 
 export { build, getScriptFile };
