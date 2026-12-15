@@ -24,6 +24,7 @@ yarn-error.log
 *.vsix
 images/logo.svg
 out-test/
+scripts/
 test/
 todo.md
 .vscode
