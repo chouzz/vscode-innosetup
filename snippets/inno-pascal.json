@@ -70,7 +70,7 @@
     "prefix": "ChangeFileExt"
   },
   "CharLength": {
-    "body": "function CharLength(${1:const S: String}, const Index: Integer})$0",
+    "body": "function CharLength(${1:const S: String}, ${2:const Index: Integer})$0",
     "description": "String",
     "prefix": "CharLength"
   },
@@ -95,12 +95,12 @@
     "prefix": "CoFreeUnusedLibraries"
   },
   "CompareStr": {
-    "body": "function CompareStr(${1:const S1}, S2: string})$0",
+    "body": "function CompareStr(${1:const S1}, ${2:S2: string})$0",
     "description": "String",
     "prefix": "CompareStr"
   },
   "CompareText": {
-    "body": "function CompareText(${1:const S1}, S2: string})$0",
+    "body": "function CompareText(${1:const S1}, ${2:S2: string})$0",
     "description": "String",
     "prefix": "CompareText"
   },
@@ -110,7 +110,7 @@
     "prefix": "ConvertPercentStr"
   },
   "Copy": {
-    "body": "function Copy(${1:S: String} Index}, ${2:Count: Integer})$0",
+    "body": "function Copy(${1:S: String}, ${2:Index}, ${3:Count: Integer})$0",
     "description": "String",
     "prefix": "Copy"
   },
@@ -250,7 +250,7 @@
     "prefix": "EnableFsRedirection"
   },
   "Exec": {
-    "body": "function Exec(${1:const Filename}, Params}, ${2:WorkingDir: String}, ${2:const ShowCmd: Integer}, ${3:const Wait: TExecWait}, ${4:var ResultCode: Integer})$0",
+    "body": "function Exec(${1:const Filename}, ${2:Params}, ${3:WorkingDir: String}, ${4:const ShowCmd: Integer}, ${5:const Wait: TExecWait}, ${6:var ResultCode: Integer})$0",
     "description": "File",
     "prefix": "Exec"
   },
@@ -390,12 +390,12 @@
     "prefix": "FontExists"
   },
   "ForceDirectories": {
-    "body": "function ForceDirectories(${Dir: string})$0",
+    "body": "function ForceDirectories(${1:Dir: string})$0",
     "description": "File",
     "prefix": "ForceDirectories"
   },
   "Format": {
-    "body": "function Format(${1:const Format: string}, const Args: array of const})$0",
+    "body": "function Format(${1:const Format: string}, ${2:const Args: array of const})$0",
     "description": "String",
     "prefix": "Format"
   },
@@ -405,7 +405,7 @@
     "prefix": "FreeDLL"
   },
   "GenerateUniqueName": {
-    "body": "function GenerateUniqueName(${Path: String}, ${2:const Extension: String})$0",
+    "body": "function GenerateUniqueName(${1:Path: String}, ${2:const Extension: String})$0",
     "description": "File System",
     "prefix": "GenerateUniqueName"
   },
@@ -460,7 +460,7 @@
     "prefix": "GetIniInt"
   },
   "GetIniString": {
-    "body": "function GetIniString(${1:const Section}, ${2:Key}, Default}, ${3:Filename: String})$0",
+    "body": "function GetIniString(${1:const Section}, ${2:Key}, ${3:Default}, ${4:Filename: String})$0",
     "description": "INI File",
     "prefix": "GetIniString"
   },
@@ -490,7 +490,7 @@
     "prefix": "GetOpenFileNameMulti"
   },
   "GetPreviousData": {
-    "body": "function GetPreviousData(${1:const ValueName}, DefaultValueData: String})$0",
+    "body": "function GetPreviousData(${1:const ValueName}, ${2:DefaultValueData: String})$0",
     "description": "Setup or Uninstall Info",
     "prefix": "GetPreviousData"
   },
@@ -515,7 +515,7 @@
     "prefix": "GetSaveFileName"
   },
   "GetShellFolder": {
-    "body": "function GetShellFolder(${Common: Boolean}, ${2:const ID: TShellFolderID})$0",
+    "body": "function GetShellFolder(${1:Common: Boolean}, ${2:const ID: TShellFolderID})$0",
     "description": "File System",
     "prefix": "GetShellFolder"
   },
@@ -595,7 +595,7 @@
     "prefix": "GetWindowsVersionString"
   },
   "IDispatchInvoke": {
-    "body": "function IDispatchInvoke(${Self: IDispatch} PropertySet: Boolean}, ${2:const Name: String}, ${3:Par: array of Variant})$0",
+    "body": "function IDispatchInvoke(${1:Self: IDispatch}, ${2:PropertySet: Boolean}, ${3:const Name: String}, ${4:Par: array of Variant})$0",
     "description": "COM Automation objects support",
     "prefix": "IDispatchInvoke"
   },
@@ -730,7 +730,7 @@
     "prefix": "OemToCharBuff"
   },
   "OleCheck": {
-    "body": "procedure OleCheck(${Result: HResult})$0",
+    "body": "procedure OleCheck(${1:Result: HResult})$0",
     "description": "COM Automation objects support",
     "prefix": "OleCheck"
   },
@@ -940,12 +940,12 @@
     "prefix": "SaveStringsToUTF8File"
   },
   "ScaleX": {
-    "body": "function ScaleX(${X: Integer})$0",
+    "body": "function ScaleX(${1:X: Integer})$0",
     "description": "Custom Setup Wizard Page",
     "prefix": "ScaleX"
   },
   "ScaleY": {
-    "body": "function ScaleY(${Y: Integer})$0",
+    "body": "function ScaleY(${1:Y: Integer})$0",
     "description": "Custom Setup Wizard Page",
     "prefix": "ScaleY"
   },
@@ -970,12 +970,12 @@
     "prefix": "SendMessage"
   },
   "SendNotifyMessage": {
-    "body": "function SendNotifyMessage(${1:const Wnd: HWND}, ${2:const Msg}, WParam}, ${3:LParam: Longint})$0",
+    "body": "function SendNotifyMessage(${1:const Wnd: HWND}, ${2:const Msg}, ${3:WParam}, ${4:LParam: Longint})$0",
     "description": "System",
     "prefix": "SendNotifyMessage"
   },
   "SetArrayLength": {
-    "body": "procedure SetArrayLength(${1:var Arr: Array}, ${3:I: Longint})$0",
+    "body": "procedure SetArrayLength(${1:var Arr: Array}, ${2:I: Longint})$0",
     "description": "Array",
     "prefix": "SetArrayLength"
   },
@@ -1055,22 +1055,22 @@
     "prefix": "StrToInt64"
   },
   "StrToInt64Def": {
-    "body": "function StrToInt64Def(${1:s: string} def: Int64})$0",
+    "body": "function StrToInt64Def(${1:s: string}, ${2:def: Int64})$0",
     "description": "String",
     "prefix": "StrToInt64Def"
   },
   "StrToIntDef": {
-    "body": "function StrToIntDef(${1:s: string} def: Longint})$0",
+    "body": "function StrToIntDef(${1:s: string}, ${2:def: Longint})$0",
     "description": "String",
     "prefix": "StrToIntDef"
   },
   "StringChange": {
-    "body": "function StringChange(${1:var S: String}, const FromStr}, ToStr: String})$0",
+    "body": "function StringChange(${1:var S: String}, ${2:const FromStr}, ${3:ToStr: String})$0",
     "description": "String",
     "prefix": "StringChange"
   },
   "StringChangeEx": {
-    "body": "function StringChangeEx(${1:var S: String}, ${2:const FromStr}, ${3:ToStr: String}, ${5:const SupportDBCS: Boolean})$0",
+    "body": "function StringChangeEx(${1:var S: String}, ${2:const FromStr}, ${3:ToStr: String}, ${4:const SupportDBCS: Boolean})$0",
     "description": "String",
     "prefix": "StringChangeEx"
   },
@@ -1085,12 +1085,12 @@
     "prefix": "StringToGUID"
   },
   "SuppressibleMsgBox": {
-    "body": "function SuppressibleMsgBox(${1:const Text: String}, ${2:const Typ: TMsgBoxType}, ${3:const Buttons}, ${5:Default: Integer})$0",
+    "body": "function SuppressibleMsgBox(${1:const Text: String}, ${2:const Typ: TMsgBoxType}, ${3:const Buttons}, ${4:Default: Integer})$0",
     "description": "Dialog",
     "prefix": "SuppressibleMsgBox"
   },
   "SysErrorMessage": {
-    "body": "function SysErrorMessage(${ErrorCode: Integer})$0",
+    "body": "function SysErrorMessage(${1:ErrorCode: Integer})$0",
     "description": "String",
     "prefix": "SysErrorMessage"
   },

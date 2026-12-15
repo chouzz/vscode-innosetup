@@ -349,7 +349,7 @@
   },
   "DisableDirPage=auto": {
     "prefix": "DisableDirPage=auto",
-    "body": "DisableDirPage=yes$0"
+    "body": "DisableDirPage=auto$0"
   },
   "DisableFinishedPage": {
     "prefix": "DisableFinishedPage",
