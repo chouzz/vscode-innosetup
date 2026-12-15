@@ -7,7 +7,7 @@ class Channel {
 
     constructor() {
         this.outputChannel = vscode.window.createOutputChannel('Inno Setup');
-        this.alwaysShowOutput = getConfig('alwaysShowOutput');
+        this.alwaysShowOutput = getConfig<boolean>('alwaysShowOutput', true);
     }
 
     public clear(): void {

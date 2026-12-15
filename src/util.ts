@@ -8,9 +8,9 @@ function detectOutfile(line: string): string {
         const regex = /\r?\n(.*\.exe)\s*$/g;
         const result = regex.exec(line.toString());
 
-        if (typeof result === 'object') {
+        if (result && result[1]) {
             try {
-                return existsSync(result['1']) === true ? result['1'] : '';
+                return existsSync(result[1]) === true ? result[1] : '';
             } catch (e) {
                 return '';
             }
@@ -20,12 +20,15 @@ function detectOutfile(line: string): string {
     return '';
 }
 
-function getConfig<T>(section: string): T {
-    return vscode.workspace.getConfiguration('innosetup').get<T>(section);
+function getConfig<T>(section: string): T | undefined;
+function getConfig<T>(section: string, defaultValue: T): T;
+function getConfig<T>(section: string, defaultValue?: T): T | undefined {
+    const config = vscode.workspace.getConfiguration('innosetup');
+    return defaultValue === undefined ? config.get<T>(section) : config.get<T>(section, defaultValue);
 }
 
 async function runInstaller(outFile: string): Promise<void> {
-    const useWineToRun: boolean = await getConfig('useWineToRun');
+    const useWineToRun = getConfig<boolean>('useWineToRun', false);
 
     if (platform() === 'win32') {
         spawn(outFile);
