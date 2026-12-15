@@ -176,9 +176,9 @@
         "fileLocation": "autoDetect",
         "pattern": [
           {
-            "regexp": "^Error on line (.*) in (.*): Column (.*).*$",
+            "regexp": "^Error on line (\\d+) in (.+): Column (\\d+).*$",
             "file": 2,
-            "location": 1,
+            "line": 1,
             "column": 3
           },
           {
@@ -193,7 +193,7 @@
         "fileLocation": "autoDetect",
         "pattern": [
           {
-            "regexp": "^Warning: (.*), Line (.*), Column (.*): (.*)$",
+            "regexp": "^Warning: (.+), Line (\\d+), Column (\\d+): (.*)$",
             "file": 1,
             "line": 2,
             "column": 3,
@@ -207,11 +207,11 @@
         "fileLocation": "autoDetect",
         "pattern": [
           {
-            "regexp": "^Error on line (.*) in (.*): (.*)$",
+            "regexp": "^Error on line (\\d+) in (.+?): (?:Column (\\d+): )?(?!Column \\d+:\\s*$)(.+)$",
             "file": 2,
             "line": 1,
-            "column": 1,
-            "message": 3
+            "column": 3,
+            "message": 4
           }
         ]
       }
